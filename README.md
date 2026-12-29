@@ -1,31 +1,25 @@
+name: Red Packet Hunter
 
-import os
-import json
-import urllib.request
+on:
+  workflow_dispatch:
 
-TOKEN = os.environ["BOT_TOKEN"]
-CHAT_ID = os.environ["CHAT_ID"]
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get bot files
+        uses: actions/checkout@v4
 
-def send_message(message):
-    url = f"https://api.telegram.org/bot{TOKEN}/sendMessage"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
 
-    data = {
-        "chat_id": CHAT_ID,
-        "text": message
-    }
+      - name: Install requirements
+        run: pip install -r requirements.txt
 
-    request = urllib.request.Request(
-        url,
-        data=json.dumps(data).encode(),
-        headers={"Content-Type": "application/json"}
-    )
-
-    with urllib.request.urlopen(request, timeout=20) as response:
-        print(response.read().decode())
-
-if __name__ == "__main__":
-    send_message(
-        "🤖 Red Packet Hunter aktivdir!\n\n"
-        "Telegram bağlantısı uğurla yoxlanılır.\n"
-        "Növbəti mərhələ: Red Packet axtarışı."
-    )
+      - name: Run bot
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+        run: python bot.py
